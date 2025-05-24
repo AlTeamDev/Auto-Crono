@@ -7,7 +7,8 @@ import logging
 from datetime import datetime
 from typing import Dict, Optional, Tuple
 from pydantic import BaseModel
-from ..solicitud_credito import SolicitudCredito
+# Corrected import for the Pydantic model SolicitudCredito
+from ..solicitud_credito.generador_solicitudes import SolicitudCredito 
 
 class ResultadoEvaluacion(BaseModel):
     """Modelo para el resultado de evaluación de crédito."""
@@ -89,23 +90,46 @@ class EvaluacionCredito:
     
     def _evaluar_perfil_cliente(self, solicitud: SolicitudCredito) -> float:
         """Evalúa el perfil del cliente."""
-        # Implementar lógica de evaluación de perfil
-        return 0.85  # Valor de ejemplo
+        score = 0.5
+        
+        if solicitud.producto.get('nombre') == "Crédito Emergencia":
+            score += 0.1
+            
+        if solicitud.motivo.get('nombre') in ["Gastos Médicos", "Estudios"]:
+            score += 0.1
+            
+        if solicitud.monto_solicitado < 1000000:
+            score += 0.1
+        elif solicitud.monto_solicitado > 10000000:
+            score -= 0.1
+            
+        return max(0.0, min(1.0, score))
     
     def _evaluar_capacidad_pago(self, solicitud: SolicitudCredito) -> float:
         """Evalúa la capacidad de pago."""
-        # Implementar lógica de evaluación de capacidad de pago
-        return 0.75  # Valor de ejemplo
+        score = 0.5
+        
+        if solicitud.plazo_meses == 0: # Avoid division by zero
+            return 0.0
+
+        ratio = solicitud.monto_solicitado / solicitud.plazo_meses
+        
+        if ratio < 50000:
+            score += 0.2
+        elif ratio < 150000:
+            score += 0.1
+        elif ratio > 250000:
+            score -= 0.1
+            
+        return max(0.0, min(1.0, score))
     
     def _evaluar_historial_crediticio(self, solicitud: SolicitudCredito) -> float:
         """Evalúa el historial crediticio."""
-        # Implementar lógica de evaluación de historial
-        return 0.90  # Valor de ejemplo
+        return 0.75
     
     def _evaluar_estabilidad_laboral(self, solicitud: SolicitudCredito) -> float:
         """Evalúa la estabilidad laboral."""
-        # Implementar lógica de evaluación laboral
-        return 0.80  # Valor de ejemplo
+        return 0.7
     
     def _determinar_aprobacion(
         self, 

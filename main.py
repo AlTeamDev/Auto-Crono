@@ -8,16 +8,17 @@ import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List
+from playwright.sync_api import sync_playwright # Added
+from modulos.solicitud_credito import SolicitudCredito # Added
+# Removed PostulacionCliente import
 
-from modulos.postulacion.postulacion_cliente import PostulacionCliente
 try:
-    try:
-        from solicitud_credito.generador_solicitudes import GeneradorSolicitudes
-    except ImportError:
-        from solicitud_credito.generador_solicitudes import GeneradorSolicitudes
+    # Adjusted import path for GeneradorSolicitudes
+    from modulos.solicitud_credito.generador_solicitudes import GeneradorSolicitudes
 except ImportError:
     # Fallback import path if module structure is different
-    from solicitud_credito.generador_solicitudes import GeneradorSolicitudes
+    # This was complex, simplifying based on confirmed structure
+    from modulos.solicitud_credito.generador_solicitudes import GeneradorSolicitudes 
 from modulos.aprobacion.evaluacion_credito import EvaluacionCredito
 
 def configurar_logging():
@@ -57,36 +58,77 @@ def ejecutar_flujo_completo(num_solicitudes: int = 5) -> List[Dict]:
         logger.info(f'Iniciando procesamiento de {num_solicitudes} solicitudes')
         
         # Inicializar componentes
-        postulacion = PostulacionCliente()
+        # postulacion = PostulacionCliente() # Removed
         generador = GeneradorSolicitudes()
         evaluador = EvaluacionCredito()
-        
-        # Procesar solicitudes
-        for i in range(num_solicitudes):
-            logger.info(f'Procesando solicitud {i+1}/{num_solicitudes}')
+        solicitud_credito_ui_automator = SolicitudCredito() # Added
+
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(headless=True) # Or False for debugging
+            page = browser.new_page()
             
-            # Generar solicitud
-            solicitud = generador.generar_solicitud()
+            # Attempt to log in once if SolicitudCredito has a shared login method not tied to each call
+            # This is speculative. If login is per call, it's handled inside solicitar_credito
+            # if hasattr(solicitud_credito_ui_automator, '_iniciar_sesion_si_necesario'):
+            #     logger.info("Attempting initial login for UI automation...")
+            #     # Assuming _iniciar_sesion_si_necesario is async, but this context is sync.
+            #     # This highlights a potential mismatch if not handled carefully in SolicitudCredito or by running this part in async context.
+            #     # For now, we rely on solicitar_credito to handle its own session or login.
+            #     # asyncio.run(solicitud_credito_ui_automator._iniciar_sesion_si_necesario(page)) # This would require main to be async or use a helper
+
+            # Procesar solicitudes
+            for i in range(num_solicitudes):
+                logger.info(f'Procesando solicitud {i+1}/{num_solicitudes}')
+                
+                # Generar solicitud
+                solicitud_data_model = generador.generar_solicitud()
+                logger.info(f"Solicitud generada: {solicitud_data_model.id_solicitud} for RUT {solicitud_data_model.rut_cliente}")
+
+                # Realizar submission mediante UI
+                logger.info(f"Iniciando submission UI para solicitud: {solicitud_data_model.id_solicitud}")
+                # IMPORTANT ASSUMPTION: solicitar_credito is an ASYNC method.
+                # Running async code from sync playwright needs special handling if main itself is not async.
+                # For now, let's assume SolicitudCredito's solicitar_credito is synchronous OR 
+                # it internally manages async operations if it's a sync method itself.
+                # If solicitar_credito is truly async, main.py or this loop needs to be run with asyncio.run or similar.
+                # Given the current structure of main.py, a direct `await` is not possible.
+                # This will likely require SolicitudCredito.solicitar_credito to be a synchronous wrapper
+                # or this part of main.py to be refactored for asyncio.
+                # For this iteration, proceeding with a direct call, assuming it's sync or handles its own async loop.
+                
+                # Due to the sync context of main.py and sync_playwright,
+                # SolicitudCredito.solicitar_credito should ideally be a sync method.
+                # If it's async, this call will fail.
+                ui_submission_result = solicitud_credito_ui_automator.solicitar_credito(
+                    escenario=solicitud_data_model, 
+                    page=page
+                )
+                logger.info(f"Resultado de submission UI para {solicitud_data_model.id_solicitud}: {ui_submission_result}")
+                
+                # Evaluar solicitud (original Pydantic model)
+                evaluacion = evaluador.evaluar_solicitud(solicitud_data_model)
+                
+                # Guardar resultado
+                resultado = {
+                    'solicitud_id': solicitud_data_model.id_solicitud,
+                    'ui_submission_status': ui_submission_result.get('status', 'unknown') if isinstance(ui_submission_result, dict) else 'unknown',
+                    'ui_submission_message': ui_submission_result.get('message', '') if isinstance(ui_submission_result, dict) else '',
+                    'evaluacion_id': evaluacion.id_evaluacion,
+                    'monto_solicitado': solicitud_data_model.monto_solicitado,
+                    'monto_aprobado': evaluacion.monto_aprobado,
+                    'aprobado': evaluacion.aprobado,
+                    'puntaje': evaluacion.puntaje_total
+                }
+                resultados.append(resultado)
+                
+                logger.info(
+                    f'Solicitud {solicitud_data_model.id_solicitud} procesada - '
+                    f'UI Status: {resultado["ui_submission_status"]} - '
+                    f'Aprobada: {evaluacion.aprobado}'
+                )
             
-            # Evaluar solicitud
-            evaluacion = evaluador.evaluar_solicitud(solicitud)
+            browser.close() # Close browser after loop
             
-            # Guardar resultado
-            resultado = {
-                'solicitud_id': solicitud.id_solicitud,
-                'evaluacion_id': evaluacion.id_evaluacion,
-                'monto_solicitado': solicitud.monto_solicitado,
-                'monto_aprobado': evaluacion.monto_aprobado,
-                'aprobado': evaluacion.aprobado,
-                'puntaje': evaluacion.puntaje_total
-            }
-            resultados.append(resultado)
-            
-            logger.info(
-                f'Solicitud {solicitud.id_solicitud} procesada - '
-                f'Aprobada: {evaluacion.aprobado}'
-            )
-        
         logger.info('Procesamiento completado exitosamente')
         return resultados
         

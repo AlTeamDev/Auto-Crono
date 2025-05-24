@@ -1,4 +1,4 @@
-    def ejecutar_pruebas(self, num_escenarios=5):
+def ejecutar_pruebas(self, num_escenarios=5):
         """Ejecutar múltiples escenarios de prueba"""
         resultados = []
         

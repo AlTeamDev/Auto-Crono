@@ -1,8 +1,4 @@
 {
-    "credenciales": {
-        "usuario": "rubenb",
-        "contrasena": "p0w3r3mm4"
-    },
     "solicitud_credito": {
         "ruts_prueba": [
             {

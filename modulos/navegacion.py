@@ -2,6 +2,7 @@
 import time
 import logging
 import asyncio
+import os  # Import the os module
 from datetime import datetime
 from utils.estadisticas import Estadisticas
 import traceback
@@ -49,10 +50,17 @@ class BaseNavegador:
         """Función para iniciar sesión en CAEP"""
         # Navegar a la página de login
         await self.pagina.goto("https://caep.cronodemo.cl/login.aspx")
+
+        # Get credentials from environment variables
+        caep_user = os.environ.get("CAEP_USER")
+        caep_password = os.environ.get("CAEP_PASSWORD")
+
+        if not caep_user or not caep_password:
+            raise ValueError("Environment variables CAEP_USER and CAEP_PASSWORD must be set.")
         
         # Inicio de sesión
-        await self.pagina.fill("#LoginUser_UserName", self.config['credenciales']['usuario'])
-        await self.pagina.fill("#LoginUser_Password", self.config['credenciales']['contrasena'])
+        await self.pagina.fill("#LoginUser_UserName", caep_user)
+        await self.pagina.fill("#LoginUser_Password", caep_password)
         await self.pagina.click("#LoginUser_LoginButton")
         
         # Esperar a que cargue la página
