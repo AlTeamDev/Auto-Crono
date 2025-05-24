@@ -1,0 +1,50 @@
+{
+    "credenciales": {
+        "usuario": "rubenb",
+        "contrasena": "p0w3r3mm4"
+    },
+    "cliente": {
+        "rut": "16785602-0",
+        "nombres": "Ruben",
+        "apellido_paterno": "Fontecilla",
+        "apellido_materno": "Becerra",
+        "telefono": "987654321",
+        "fecha_nacimiento": "15/01/2010",
+        "email": "ruben.becerra.fontecilla@gmail.com"
+    },
+    "selecciones": {
+        "actividad": "13",
+        "cargas_familiares": "2",
+        "nivel_educacional": "14",
+        "profesion": "249",
+        "vencimiento_cedula": "01/12/2030",
+        "genero": "1",
+        "origen_cliente": "8", 
+        "nacionalidad": "7",
+        "estado_civil": "11"
+    },
+    "direccion": {
+        "tipo_direccion": "1",
+        "calle": "Calle QA",
+        "tipo_calle": "3",
+        "tipo_vivienda": "1",
+        "numero": "666",
+        "region": "13",
+        "provincia": "44",
+        "comuna": "291",
+        "condicion": "13"
+    },
+    "institucion": {
+        "nombre_institucion": "110 - CAJA DE AHORROS DE",
+        "cargo": "3",
+        "tipo_contrato": "2",
+        "tipo_pension": "1",
+        "tipo_remuneracion": "1",
+        "fecha_contrato": "01/01/2020",
+        "predeterminada": true,
+        "total_haberes": "1000000",
+        "total_liquido": "1000000",
+        "total_haberes_caja": "1000000",
+        "total_liquido_caja": "1000000"
+    }
+}

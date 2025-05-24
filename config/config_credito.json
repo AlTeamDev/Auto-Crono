@@ -1,0 +1,71 @@
+{
+    "credenciales": {
+        "usuario": "rubenb",
+        "contrasena": "p0w3r3mm4"
+    },
+    "solicitud_credito": {
+        "ruts_prueba": [
+            {
+                "rut": "10.413.393-2",
+                "nombre": "María José Quezada",
+                "estado": "disponible",
+                "intentos": 0
+            },
+            {
+                "rut": "15.553.150-9", 
+                "nombre": "Carlos Andrés Martínez",
+                "estado": "disponible",
+                "intentos": 0
+            },
+            {
+                "rut": "16.785.602-0",
+                "nombre": "Rubén Fontecilla",
+                "estado": "disponible", 
+                "intentos": 0
+            },
+            {
+                "rut": "17.234.567-3",
+                "nombre": "Javiera Contreras",
+                "estado": "disponible",
+                "intentos": 0
+            },
+            {
+                "rut": "18.456.789-2",
+                "nombre": "Diego Sánchez",
+                "estado": "disponible",
+                "intentos": 0
+            }
+        ],
+        "productos": [
+            {
+                "codigo": "601",
+                "nombre": "Crédito Emergencia",
+                "monto_maximo": 7828802
+            },
+            {
+                "codigo": "602", 
+                "nombre": "Crédito Imprevistos",
+                "monto_maximo": 10000000
+            }
+        ],
+        "motivos": [
+            {"codigo": "24", "nombre": "Compra Bien Raíz"},
+            {"codigo": "1", "nombre": "Compra Cartera"},
+            {"codigo": "10", "nombre": "Compra de Bienes"},
+            {"codigo": "9", "nombre": "Estudios"},
+            {"codigo": "2", "nombre": "Gastos Médicos"},
+            {"codigo": "5", "nombre": "Inversión"},
+            {"codigo": "8", "nombre": "Libre Disponibilidad"},
+            {"codigo": "4", "nombre": "Otros"}
+        ],
+        "formas_pago": [
+            {"codigo": "1", "nombre": "Directo por Caja"},
+            {"codigo": "2", "nombre": "Descuento por Planilla"},
+            {"codigo": "3", "nombre": "Pago Automático de Cuentas"}
+        ],
+        "configuracion_generica": {
+            "campana": "0",
+            "cliente_pep": "0"
+        }
+    }
+}
